@@ -1,0 +1,19 @@
+#-------------------------------
+[VINELASH]
+Name = Gigalianas
+Type = GRASS
+Category = Physical
+Power = 95
+Accuracy = 100
+TotalPP = 5
+Target = NearOther
+FunctionCode = DamageAndLeechSeed
+Flags = Contact,CanProtect,CanMirrorMove
+EffectChance = 0
+Description = Azota al objetivo con enormes lianas y planta drenadoras si no es de tipo Planta.
+#-------------------------------
+[JUNGLEHEALING]
+TotalPP = 10
+Target = UserAndAllies
+FunctionCode = HealUserAndAlliesJungleValerion
+Description = Restaura 1/3 de los PS y cura el estado del usuario y aliados. Con sol o Campo de Hierba restaura 2/3.

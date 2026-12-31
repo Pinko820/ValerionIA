@@ -1,0 +1,21 @@
+{
+  "name": "valerionia",
+  "version": "1.0.0",
+  "description": "Chat Bot para mi juego de Pokemon, como asistente personal de Balance.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pinko820/ValerionIA.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Pinko820/ValerionIA/issues"
+  },
+  "homepage": "https://github.com/Pinko820/ValerionIA#readme",
+  "type": "module"
+}

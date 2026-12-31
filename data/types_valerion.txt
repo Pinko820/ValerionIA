@@ -1,0 +1,8 @@
+#-------------------------------
+[FAIRY]
+Name = Hada
+IconPosition = 18
+IsSpecialType = true
+Weaknesses = POISON,STEEL
+Resistances = FIGHTING,DARK
+Immunities = DRAGON

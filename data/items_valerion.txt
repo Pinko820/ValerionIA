@@ -1,0 +1,12 @@
+#-------------------------------
+[VENUSAURITE]
+Name = Venusaurita Y
+NamePlural = Venusauritas Y
+#-------------------------------
+[VENUSAURITEX]
+Name = Venusaurita X
+NamePlural = Venusauritas X
+Pocket = 1
+Price = 0
+Flags = MegaStone,Fling_80
+Description = Una de las misteriosas megapiedras. Permite megaevolucionar a Venusaur en combate.

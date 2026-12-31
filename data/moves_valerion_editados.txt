@@ -1,0 +1,37 @@
+#-------------------------------
+[NEEDLEARM]
+Name = Brazo Pincho
+Type = GRASS
+Category = Physical
+Power = 85
+Accuracy = 100
+TotalPP = 15
+Target = NearOther
+FunctionCode = HealUserByHalfOfDamageDone
+Flags = Contact,CanProtect,CanMirrorMove,Punch
+EffectChance = 0
+Description = Pega con brazos de pinchos y absorbe la mitad del daño infligido al objetivo.
+#-------------------------------
+[SOLARBLADE]
+Name = Cuchilla Solar
+Type = GRASS
+Category = Physical
+Power = 130
+Accuracy = 100
+TotalPP = 10
+Target = NearOther
+FunctionCode = TwoTurnAttackOneTurnInSun
+Flags = Contact,CanProtect,CanMirrorMove,Slicing
+Description = Dedica un turno a concentrar energía en forma de cuchilla con la que ataca en el segundo turno.
+#-------------------------------
+[CHLOROBLAST]
+Name = Clorofiláser
+Type = GRASS
+Category = Special
+Power = 150
+Accuracy = 90
+TotalPP = 5
+Target = NearOther
+FunctionCode = AttackAndSkipNextTurn
+Flags = CanProtect,CanMirrorMove,Pulse
+Description = El usuario concentra clorofila y dispara un rayo devastador, pero debe descansar el siguiente turno.

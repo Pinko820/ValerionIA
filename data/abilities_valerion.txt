@@ -1,0 +1,4 @@
+#-------------------------------
+[JUNGLECLAW]
+Name = Garra Selvática
+Description = Potencia los movimientos de contacto y protege de los efectos secundarios por contacto rival.
