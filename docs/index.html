@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ValerionIA — Chat & Balance</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --custom: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; overflow: hidden;
+      font-size: 0.9rem;
+    }
+    header {
+      padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    header strong { font-size: 0.95rem; }
+    .mode-switch { display: flex; gap: 0.35rem; }
+    .mode-switch button {
+      padding: 0.3rem 0.6rem; font-size: 0.8rem; width: auto;
+    }
+    .toolbar {
+      padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    input, button {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px;
+      padding: 0.45rem 0.65rem; font-size: 0.88rem;
+    }
+    button {
+      background: var(--accent); color: #0f172a; font-weight: 600;
+      border: none; cursor: pointer;
+    }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; font-size: 0.78rem; }
+    .badge {
+      padding: 0.1rem 0.45rem; border-radius: 999px;
+      font-weight: 600; background: var(--border);
+    }
+    .badge.custom { background: rgba(245, 158, 11, 0.2); color: var(--custom); }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--panel); }
+    .tabs button {
+      flex: 1; border-radius: 0; background: transparent; color: var(--muted);
+      border-bottom: 2px solid transparent; padding: 0.45rem; font-weight: 600;
+    }
+    .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    .pane { flex: 1; overflow-y: auto; padding: 0.75rem; display: none; }
+    .pane.active { display: flex; flex-direction: column; }
+    .chat-log { flex: 1; overflow-y: auto; white-space: pre-wrap; margin-bottom: 0.5rem; }
+    .msg { margin-bottom: 0.75rem; line-height: 1.45; }
+    .msg strong { color: var(--accent); }
+    .meta { color: var(--muted); font-size: 0.78rem; }
+    pre {
+      margin: 0; white-space: pre-wrap; font-size: 0.82rem; line-height: 1.45;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem;
+    }
+    .composer { display: flex; gap: 0.4rem; padding-top: 0.45rem; border-top: 1px solid var(--border); }
+    .composer button { flex: 0 0 82px; }
+    details { font-size: 0.78rem; color: var(--muted); }
+    details summary { cursor: pointer; }
+    details label { display: block; margin: 0.35rem 0 0.15rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>ValerionIA</strong>
+      <div class="meta" id="status">Cargando...</div>
+    </div>
+    <div class="mode-switch">
+      <button id="btnGeneral" onclick="setMode('general')">General</button>
+      <button id="btnBalance" class="secondary" onclick="setMode('balance')">Balance</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" list="dexList" placeholder="Buscar Pokémon (ej. Zarude, Charizard)..." />
+    <datalist id="dexList"></datalist>
+    <div class="badges" id="headerInfo"></div>
+    <details>
+      <summary>⚙️ Configurar API IA (local)</summary>
+      <label>API URL</label>
+      <input id="apiUrl" placeholder="http://127.0.0.1:8082/v1/chat/completions" />
+      <label>API Key</label>
+      <input id="apiKey" type="password" placeholder="tu-key-local" />
+      <label>Modelo</label>
+      <input id="model" placeholder="claude-sonnet-5-6" />
+      <button class="secondary" style="margin-top:0.4rem;" onclick="saveConfig()">Guardar</button>
+    </details>
+  </div>
+
+  <div class="tabs">
+    <button id="tabChat" class="active" onclick="setTab('chat')">Chat IA</button>
+    <button id="tabData" onclick="setTab('data')">Ficha exacta</button>
+  </div>
+
+  <div class="content">
+    <div class="pane active" id="paneChat">
+      <div class="chat-log" id="chatLog">
+        <div class="meta">Selecciona un Pokémon y pregunta sobre sus datos o su balance.</div>
+      </div>
+      <div class="composer">
+        <input id="promptInput" placeholder="¿Está balanceado este Pokémon?" />
+        <button id="sendBtn" onclick="askAI()">Enviar</button>
+      </div>
+    </div>
+
+    <div class="pane" id="paneData">
+      <pre id="dataView">Selecciona un Pokémon para ver sus datos.</pre>
+    </div>
+  </div>
+
+  <script>
+    const SYSTEM_PROMPTS = {
+      general:
+        'Eres un lector estricto de datos de Pokémon Valerion. Responde ÚNICAMENTE usando los datos proporcionados. ' +
+        'Ignora el canon oficial de Pokémon. Si un dato no aparece, responde: "No tengo ese dato en el archivo."',
+      balance:
+        'Eres el analista de balance competitivo de Pokémon Valerion. Evalúa únicamente con los datos proporcionados. ' +
+        'Estructura: 1) Veredicto rápido (Infravalorado / Balanceado / Fuerte / Roto), ' +
+        '2) Eficiencia de stats (BST y reparto), 3) Puntos fuertes y sinergias, 4) Debilidades o posibles ajustes.'
+    };
+
+    let allPokemon = [];
+    let current = null;
+    let mode = 'general';
+    const el = (id) => document.getElementById(id);
+
+    async function init() {
+      el('apiUrl').value = localStorage.getItem('valerion_apiUrl') || 'http://127.0.0.1:8082/v1/chat/completions';
+      el('apiKey').value = localStorage.getItem('valerion_apiKey') || '';
+      el('model').value = localStorage.getItem('valerion_model') || 'claude-sonnet-5-6';
+
+      const res = await fetch('./data/valerion_dex.json');
+      const data = await res.json();
+      allPokemon = data.pokemon;
+
+      el('dexList').innerHTML = allPokemon.map((p) => `<option value="${p.name}"></option>`).join('');
+      const fecha = new Date(data.updatedAt).toLocaleDateString('es-MX');
+      el('status').textContent = `${data.counts.pokemon} Pokémon · ${fecha}`;
+
+      // Permite abrir el iframe directo en un Pokémon: ?pokemon=ZARUDE&modo=balance
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('modo') === 'balance') setMode('balance');
+      if (params.get('pokemon')) selectByQuery(params.get('pokemon'));
+    }
+
+    function selectByQuery(query) {
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) return false;
+      const found = allPokemon.find((p) => p.name.toLowerCase() === q || p.id.toLowerCase() === q);
+      if (!found) return false;
+      current = found;
+      el('search').value = found.name;
+      renderPokemon();
+      return true;
+    }
+
+    // Escucha mensajes desde la wiki padre
+    window.addEventListener('message', (event) => {
+      if (event.data?.type === 'selectPokemon') {
+        selectByQuery(event.data.name);
+      }
+      if (event.data?.type === 'setMode' && (event.data.mode === 'general' || event.data.mode === 'balance')) {
+        setMode(event.data.mode);
+      }
+    });
+
+    function saveConfig() {
+      localStorage.setItem('valerion_apiUrl', el('apiUrl').value.trim());
+      localStorage.setItem('valerion_apiKey', el('apiKey').value.trim());
+      localStorage.setItem('valerion_model', el('model').value.trim());
+      appendLog('Sistema', 'Configuración guardada en tu navegador.');
+    }
+
+    function setTab(tab) {
+      el('tabChat').className = tab === 'chat' ? 'active' : '';
+      el('tabData').className = tab === 'data' ? 'active' : '';
+      el('paneChat').className = tab === 'chat' ? 'pane active' : 'pane';
+      el('paneData').className = tab === 'data' ? 'pane active' : 'pane';
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      el('btnGeneral').className = mode === 'general' ? '' : 'secondary';
+      el('btnBalance').className = mode === 'balance' ? '' : 'secondary';
+      renderPokemon();
+    }
+
+    function renderPokemon() {
+      if (!current) return;
+      const custom = current.isModified ? `<span class="badge custom">MODIFICADO</span>` : '';
+      const types = current.types.map((t) => `<span class="badge">${t}</span>`).join('');
+      el('headerInfo').innerHTML = `<strong>${current.name}</strong>${types}${custom}`;
+      el('dataView').textContent = mode === 'balance' ? current.balanceText : current.generalText;
+    }
+
+    el('search').addEventListener('input', (e) => selectByQuery(e.target.value));
+
+    function appendLog(who, text) {
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.innerHTML = `<strong>${who}:</strong> `;
+      div.appendChild(document.createTextNode(text));
+      el('chatLog').appendChild(div);
+      el('chatLog').scrollTop = el('chatLog').scrollHeight;
+    }
+
+    async function askAI() {
+      const pregunta = el('promptInput').value.trim();
+      if (!pregunta) return;
+      if (!current) return appendLog('Sistema', 'Primero selecciona un Pokémon.');
+
+      const apiUrl = el('apiUrl').value.trim();
+      const apiKey = el('apiKey').value.trim();
+      const model = el('model').value.trim();
+      if (!apiUrl || !model) return appendLog('Sistema', 'Configura API URL y Modelo.');
+
+      el('promptInput').value = '';
+      el('sendBtn').disabled = true;
+      appendLog('Tú', `[${mode}] ${pregunta}`);
+
+      const contexto = mode === 'balance' ? current.balanceText : current.generalText;
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+          },
+          body: JSON.stringify({
+            model,
+            temperature: mode === 'balance' ? 0.2 : 0,
+            messages: [
+              { role: 'system', content: SYSTEM_PROMPTS[mode] },
+              { role: 'user', content: `DATOS:\n${contexto}\n\nPREGUNTA: ${pregunta}` },
+            ],
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
+        const data = await res.json();
+        appendLog('Bot', data.choices[0].message.content);
+      } catch (err) {
+        appendLog('Error', `${err.message}`);
+      } finally {
+        el('sendBtn').disabled = false;
+      }
+    }
+
+    el('promptInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') askAI();
+    });
+
+    init();
+  </script>
+</body>
+</html>
