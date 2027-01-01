@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cargarDatos, formatBalance, formatGeneral } from './parser.js';
+import { cargarDatos } from './pbs/loader.js';
+import { formatBalance, formatGeneral } from './core/formatters.js';
 
 const { dex, moves, abilities, types } = cargarDatos('./data');
 

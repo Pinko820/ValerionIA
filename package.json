@@ -4,6 +4,7 @@
   "description": "Chat Bot para mi juego de Pokemon, como asistente personal de Balance.",
   "main": "index.js",
   "scripts": {
+    "start": "node --env-file=.env src/cli.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "node src/build-data.js"
   },
